@@ -6,6 +6,7 @@ import {
 } from '@tanstack/react-query';
 import { z } from 'zod';
 
+import { sessionStore } from '@/features/auth';
 import { api, dataEnvelope, paginatedEnvelope } from '@/lib/api';
 
 import { userSchema, type User, type UserFormValues, type UsersFilter } from './schemas';
@@ -62,6 +63,15 @@ export function useSaveUser() {
     },
     onSuccess: async (user) => {
       queryClient.setQueryData(userKeys.detail(user.id), user);
+      const session = sessionStore.get();
+      if (session.status === 'signed-in' && session.user.id === user.id) {
+        sessionStore.setUser({
+          id: user.id,
+          name: user.name,
+          email: user.email,
+          role: user.role,
+        });
+      }
       await queryClient.invalidateQueries({ queryKey: userKeys.lists() });
     },
   });

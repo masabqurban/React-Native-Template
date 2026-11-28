@@ -1,13 +1,19 @@
 import { apiBaseUrl, mocksEnabled } from '@/config/env';
 
-import { createMockFetch } from '../../mocks/mock-fetch';
+import type { createMockFetch } from '../../mocks/mock-fetch';
 import { isApiError } from './api-error';
 import { createHttpClient, type Fetch, type HttpClient } from './http-client';
 import { dataEnvelope, tokensSchema } from './schemas';
 import { tokenStore } from './token-store';
 
+function loadMockTransport(): Fetch {
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  const mod = require('../../mocks/mock-fetch') as { createMockFetch: typeof createMockFetch };
+  return mod.createMockFetch();
+}
+
 /** In mock mode, requests are answered in-app instead of going to the network. */
-const transport: Fetch | undefined = mocksEnabled ? createMockFetch() : undefined;
+const transport: Fetch | undefined = mocksEnabled ? loadMockTransport() : undefined;
 
 // A separate client without onUnauthorized, so a failing refresh can't recurse.
 const bareClient = createHttpClient({ baseUrl: apiBaseUrl, fetch: transport });

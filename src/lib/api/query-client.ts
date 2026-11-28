@@ -30,12 +30,16 @@ export const queryClient = createQueryClient();
  * Returns a cleanup function.
  */
 export function connectQueryToDevice() {
+  // On web, TanStack Query already uses native browser online/offline and focus listeners;
+  // skipping NetInfo avoids its redundant `HEAD /` reachability polling.
+  if (Platform.OS === 'web') return () => {};
+
   const unsubscribeNet = NetInfo.addEventListener((state) => {
-    onlineManager.setOnline(state.isConnected !== false);
+    onlineManager.setOnline(state.isConnected !== false && state.isInternetReachable !== false);
   });
 
   const onAppStateChange = (status: AppStateStatus) => {
-    if (Platform.OS !== 'web') focusManager.setFocused(status === 'active');
+    focusManager.setFocused(status === 'active');
   };
   const appState = AppState.addEventListener('change', onAppStateChange);
 

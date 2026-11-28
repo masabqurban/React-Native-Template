@@ -12,6 +12,16 @@ const variant: Variant =
     ? process.env.APP_VARIANT
     : 'production';
 
+if (
+  process.env.APP_VARIANT === 'production' &&
+  !process.env.EXPO_PUBLIC_API_URL &&
+  process.env.EXPO_PUBLIC_ENABLE_MOCKS !== 'true'
+) {
+  throw new Error(
+    'Production builds (APP_VARIANT=production) require EXPO_PUBLIC_API_URL, or set EXPO_PUBLIC_ENABLE_MOCKS=true for a demo build.',
+  );
+}
+
 // PLACEHOLDER identity: replace "Acme" and "com.example.acme" with your own.
 const variants = {
   development: { name: 'Acme (Dev)', id: 'com.example.acme.dev' },

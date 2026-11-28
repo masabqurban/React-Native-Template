@@ -8,5 +8,11 @@ export default function UserDetailRoute() {
   const session = useSession();
   if (session.status !== 'signed-in') return null;
   // UI only: the API enforces the same rule on every write.
-  return <UserDetailScreen id={id} canManage={session.user.role === 'admin'} />;
+  return (
+    <UserDetailScreen
+      id={id}
+      canManage={session.user.role === 'admin'}
+      isSelf={session.user.id === id}
+    />
+  );
 }

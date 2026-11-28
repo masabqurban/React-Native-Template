@@ -20,6 +20,7 @@ concurrency:
 env:
   APP_VARIANT: production
   EXPO_PUBLIC_API_URL: ${{ github.event.inputs.api_url || vars.EXPO_PUBLIC_API_URL || '' }}
+  EXPO_PUBLIC_ENABLE_MOCKS: ${{ (github.event.inputs.api_url || vars.EXPO_PUBLIC_API_URL) == '' && 'true' || 'false' }}
 
 jobs:
   android-apk:

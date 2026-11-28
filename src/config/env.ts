@@ -20,10 +20,42 @@ const envSchema = z.object({
 /** An empty `KEY=` line means "not set", so defaults still apply. */
 const read = (value: string | undefined) => (value === '' ? undefined : value);
 
-export const env = envSchema.parse({
-  EXPO_PUBLIC_API_URL: read(process.env.EXPO_PUBLIC_API_URL),
-  EXPO_PUBLIC_ENABLE_MOCKS: read(process.env.EXPO_PUBLIC_ENABLE_MOCKS),
-});
+export function parseEnv(
+  raw: {
+    EXPO_PUBLIC_API_URL?: string;
+    EXPO_PUBLIC_ENABLE_MOCKS?: string;
+  },
+  appVariant?: string,
+) {
+  const parsed = envSchema.parse({
+    EXPO_PUBLIC_API_URL: read(raw.EXPO_PUBLIC_API_URL),
+    EXPO_PUBLIC_ENABLE_MOCKS: read(raw.EXPO_PUBLIC_ENABLE_MOCKS),
+  });
+
+  if (parsed.EXPO_PUBLIC_ENABLE_MOCKS === false && !parsed.EXPO_PUBLIC_API_URL) {
+    throw new Error('EXPO_PUBLIC_API_URL is required when EXPO_PUBLIC_ENABLE_MOCKS=false.');
+  }
+
+  if (
+    appVariant === 'production' &&
+    !parsed.EXPO_PUBLIC_API_URL &&
+    parsed.EXPO_PUBLIC_ENABLE_MOCKS !== true
+  ) {
+    throw new Error(
+      'Production builds (APP_VARIANT=production) require EXPO_PUBLIC_API_URL, or set EXPO_PUBLIC_ENABLE_MOCKS=true for a demo build.',
+    );
+  }
+
+  return parsed;
+}
+
+export const env = parseEnv(
+  {
+    EXPO_PUBLIC_API_URL: process.env.EXPO_PUBLIC_API_URL,
+    EXPO_PUBLIC_ENABLE_MOCKS: process.env.EXPO_PUBLIC_ENABLE_MOCKS,
+  },
+  process.env.APP_VARIANT,
+);
 
 /**
  * The mock API is on until a real API is configured, so a fresh clone runs

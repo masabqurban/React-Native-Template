@@ -23,7 +23,7 @@ module.exports = defineConfig([
         {
           patterns: [
             {
-              group: ['@/features/*/*'],
+              group: ['@/features/*/**'],
               message: "Import a feature through its public entry: '@/features/<name>'.",
             },
           ],
@@ -39,7 +39,7 @@ module.exports = defineConfig([
         {
           patterns: [
             {
-              group: ['@/features/*', '@/app/*'],
+              group: ['@/features/**', '@/app/**'],
               message: 'Shared code must not depend on features or routes.',
             },
           ],
@@ -55,10 +55,10 @@ module.exports = defineConfig([
         {
           patterns: [
             {
-              group: ['@/features/*/*'],
+              group: ['@/features/*/**'],
               message: "Import a feature through its public entry: '@/features/<name>'.",
             },
-            { group: ['@/app/*'], message: 'Features must not import from routes.' },
+            { group: ['@/app/**'], message: 'Features must not import from routes.' },
           ],
         },
       ],

@@ -15,7 +15,15 @@ import { space, useTheme } from '@/theme';
 import { useDeleteUser, userQueryOptions } from '../api';
 import { UserRoleBadge, UserStatusBadge } from './user-badges';
 
-export function UserDetailScreen({ id, canManage }: { id: string; canManage: boolean }) {
+export function UserDetailScreen({
+  id,
+  canManage,
+  isSelf = false,
+}: {
+  id: string;
+  canManage: boolean;
+  isSelf?: boolean;
+}) {
   const { colors } = useTheme();
   const router = useRouter();
   const user = useQuery(userQueryOptions(id));
@@ -83,12 +91,14 @@ export function UserDetailScreen({ id, canManage }: { id: string; canManage: boo
             variant="secondary"
             onPress={() => router.push({ pathname: '/user-form', params: { id: data.id } })}
           />
-          <Button
-            title="Delete user"
-            variant="danger"
-            loading={deleteUser.isPending}
-            onPress={() => void confirmDelete()}
-          />
+          {!isSelf ? (
+            <Button
+              title="Delete user"
+              variant="danger"
+              loading={deleteUser.isPending}
+              onPress={() => void confirmDelete()}
+            />
+          ) : null}
         </View>
       ) : null}
     </ScrollView>
