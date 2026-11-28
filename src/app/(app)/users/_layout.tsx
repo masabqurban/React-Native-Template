@@ -2,13 +2,14 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { Stack, useRouter } from 'expo-router';
 import { Pressable } from 'react-native';
 
-import { useCurrentUser } from '@/features/auth';
+import { useSession } from '@/features/auth';
 import { MIN_TOUCH_TARGET, useTheme } from '@/theme';
 
 export default function UsersStackLayout() {
   const { colors } = useTheme();
   const router = useRouter();
-  const user = useCurrentUser();
+  const session = useSession();
+  if (session.status !== 'signed-in') return null;
 
   return (
     <Stack>
@@ -17,7 +18,7 @@ export default function UsersStackLayout() {
         options={{
           title: 'Users',
           headerRight:
-            user.role === 'admin'
+            session.user.role === 'admin'
               ? () => (
                   <Pressable
                     accessibilityRole="button"

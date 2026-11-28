@@ -1,14 +1,28 @@
-import { QueryClientProvider } from '@tanstack/react-query';
+import { type QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render } from '@testing-library/react-native';
 import type { ReactElement } from 'react';
 
 import { createQueryClient, tokenStore } from '@/lib/api';
 import { ThemeProvider } from '@/theme';
 
+const activeTestClients = new Set<QueryClient>();
+
+afterEach(async () => {
+  for (const client of activeTestClients) {
+    await client.cancelQueries();
+    client.clear();
+  }
+  activeTestClients.clear();
+});
+
 /** Renders with a fresh QueryClient per test, so cached data never leaks between tests. */
 export async function renderWithProviders(ui: ReactElement) {
   const queryClient = createQueryClient();
-  queryClient.setDefaultOptions({ queries: { retry: false } });
+  queryClient.setDefaultOptions({
+    queries: { retry: false, gcTime: Infinity },
+    mutations: { retry: false, gcTime: Infinity },
+  });
+  activeTestClients.add(queryClient);
   return {
     queryClient,
     ...(await render(

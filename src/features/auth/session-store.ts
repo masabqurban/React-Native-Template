@@ -3,6 +3,7 @@ import { useSyncExternalStore } from 'react';
 import {
   isApiError,
   onAuthFailure,
+  queryClient,
   refreshSession,
   resetSessionRefresh,
   tokenStore,
@@ -34,6 +35,8 @@ onAuthFailure(() => {
     authEpoch += 1;
     setState({ status: 'signed-out' });
   }
+  void queryClient.cancelQueries();
+  queryClient.clear();
 });
 
 export const sessionStore = {
@@ -52,20 +55,22 @@ export const sessionStore = {
    */
   async restore() {
     const epoch = ++authEpoch;
+    let restored = false;
     try {
       if (await refreshSession()) {
         const user = await fetchMe();
         if (epoch !== authEpoch) return;
         setState({ status: 'signed-in', user });
-        return;
+        restored = true;
       }
     } catch (error) {
       if (epoch !== authEpoch) return;
       if (isApiError(error) && (error.status === 401 || error.status === 403)) {
         await tokenStore.clear().catch(() => undefined);
       }
+    } finally {
+      if (epoch === authEpoch && !restored) setState({ status: 'signed-out' });
     }
-    if (epoch === authEpoch) setState({ status: 'signed-out' });
   },
 
   /** After a successful sign-in, or when the user edits their own profile. */
@@ -77,9 +82,11 @@ export const sessionStore = {
   async signOut() {
     authEpoch += 1;
     resetSessionRefresh();
-    const refreshToken = await tokenStore.getRefresh();
+    await queryClient.cancelQueries();
+    const refreshToken = await tokenStore.getRefresh().catch(() => null);
     await tokenStore.clear().catch(() => undefined);
     setState({ status: 'signed-out' });
+    queryClient.clear();
     // Best effort: the session is already gone on this device.
     if (refreshToken) await signOutRemote(refreshToken).catch(() => undefined);
   },

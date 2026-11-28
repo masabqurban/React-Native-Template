@@ -54,9 +54,17 @@ function seed(now = Date.now()): MockUser[] {
   return [demo, ...others];
 }
 
-export const db = { users: seed() };
+export const db = {
+  users: seed(),
+  refreshTokens: {
+    active: new Map<string, string>(),
+    revoked: new Set<string>(),
+  },
+};
 
 /** Restores the seed data. Called between tests so they don't affect each other. */
 export function resetDb() {
   db.users = seed();
+  db.refreshTokens.active.clear();
+  db.refreshTokens.revoked.clear();
 }

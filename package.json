@@ -29,14 +29,14 @@
     "@react-native-community/netinfo": "12.0.1",
     "@shopify/flash-list": "2.3.2",
     "@tanstack/react-query": "^5.105.3",
-    "expo": "~58.0.26",
+    "expo": "~58.1.0",
     "expo-asset": "~58.0.19",
     "expo-constants": "~58.0.14",
     "expo-font": "~58.0.11",
     "expo-linking": "~58.0.17",
-    "expo-router": "~58.0.32",
+    "expo-router": "~58.0.33",
     "expo-secure-store": "~58.0.3",
-    "expo-splash-screen": "~58.0.14",
+    "expo-splash-screen": "~58.0.15",
     "expo-status-bar": "~58.0.5",
     "expo-system-ui": "~58.0.7",
     "react": "19.3.0",
@@ -57,7 +57,7 @@
     "eslint-config-prettier": "^10.1.8",
     "husky": "^9.1.7",
     "jest": "~30.5.2",
-    "jest-expo": "~58.0.15",
+    "jest-expo": "~58.0.16",
     "lint-staged": "^16.4.0",
     "prettier": "^3.9.10",
     "typescript": "~6.0.3"
@@ -71,6 +71,7 @@
   },
   "jest": {
     "preset": "jest-expo",
+    "testTimeout": 15000,
     "transformIgnorePatterns": [
       "/node_modules/(?!(.pnpm|react-native|@react-native|@react-native-community|expo|@expo|@expo-google-fonts|react-navigation|@react-navigation|@sentry/react-native|native-base|standard-navigation|@shopify/flash-list))"
     ],

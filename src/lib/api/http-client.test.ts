@@ -108,4 +108,53 @@ describe('createHttpClient', () => {
     expect(onUnauthorized).toHaveBeenCalledTimes(1);
     expect(fetch).toHaveBeenCalledTimes(2);
   });
+
+  it('does not issue requests or retry on 401 when the signal is aborted', async () => {
+    const controller = new AbortController();
+    controller.abort();
+    const fetch = jest.fn();
+    const client = createHttpClient({ baseUrl: BASE, fetch });
+
+    await expect(
+      client.get('/x', { schema: itemSchema, signal: controller.signal }),
+    ).rejects.toMatchObject({ name: 'AbortError' });
+    expect(fetch).not.toHaveBeenCalled();
+
+    const retryController = new AbortController();
+    const fetch401 = jest.fn(() => Promise.resolve(new Response(null, { status: 401 })));
+    const onUnauthorized = jest.fn(() => {
+      retryController.abort();
+      return Promise.resolve(true);
+    });
+    const retryClient = createHttpClient({
+      baseUrl: BASE,
+      fetch: fetch401,
+      onUnauthorized,
+    });
+
+    await expect(
+      retryClient.get('/x', { schema: itemSchema, signal: retryController.signal }),
+    ).rejects.toMatchObject({ name: 'AbortError' });
+    expect(onUnauthorized).toHaveBeenCalledTimes(1);
+    expect(fetch401).toHaveBeenCalledTimes(1);
+  });
+
+  it('maps timeouts during response body reading to TIMEOUT', async () => {
+    const slowBodyFetch: Fetch = (_url, init) =>
+      Promise.resolve({
+        ok: true,
+        status: 200,
+        text: () =>
+          new Promise<string>((_resolve, reject) => {
+            init.signal?.addEventListener('abort', () =>
+              reject(Object.assign(new Error('Aborted'), { name: 'AbortError' })),
+            );
+          }),
+      } as unknown as Response);
+
+    const client = createHttpClient({ baseUrl: BASE, fetch: slowBodyFetch });
+    await expect(client.get('/x', { schema: itemSchema, timeoutMs: 10 })).rejects.toMatchObject({
+      code: 'TIMEOUT',
+    });
+  });
 });

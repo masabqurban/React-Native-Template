@@ -1,4 +1,4 @@
-import { fireEvent, renderRouter, screen, waitFor } from 'expo-router/testing-library';
+import { act, fireEvent, renderRouter, screen, waitFor } from 'expo-router/testing-library';
 
 import { sessionStore } from '@/features/auth';
 
@@ -10,7 +10,9 @@ import { sessionStore } from '@/features/auth';
  */
 describe('app navigation', () => {
   afterEach(async () => {
-    await sessionStore.signOut();
+    await act(async () => {
+      await sessionStore.signOut();
+    });
   });
 
   it('sends signed-out users to sign-in, then into the app', async () => {

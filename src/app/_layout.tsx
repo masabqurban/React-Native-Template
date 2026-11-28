@@ -26,6 +26,10 @@ void SplashScreen.preventAutoHideAsync();
  * so it must bring its own ThemeProvider.
  */
 export function ErrorBoundary({ error, retry }: ErrorBoundaryProps) {
+  useEffect(() => {
+    void SplashScreen.hideAsync();
+  }, []);
+
   return (
     <ThemeProvider>
       <View style={{ flex: 1 }}>

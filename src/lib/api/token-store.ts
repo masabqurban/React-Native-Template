@@ -14,18 +14,53 @@ const REFRESH_KEY = 'auth.refreshToken';
 
 /**
  * expo-secure-store has no web implementation. On web the refresh token is
- * tab-scoped (sessionStorage), matching the React.js-Template.
+ * tab-scoped (sessionStorage), matching the React.js-Template, with an
+ * in-memory fallback when sessionStorage is unavailable or throws (e.g.
+ * private browsing or sandboxed contexts).
  */
+const webMemoryFallback = new Map<string, string>();
+
+function getWebStorage(): Storage | null {
+  try {
+    return typeof globalThis.sessionStorage !== 'undefined' ? globalThis.sessionStorage : null;
+  } catch {
+    return null;
+  }
+}
+
 const storage =
   Platform.OS === 'web'
     ? {
-        get: (key: string) => Promise.resolve(globalThis.sessionStorage.getItem(key)),
+        get: (key: string) => {
+          try {
+            const store = getWebStorage();
+            if (store) return Promise.resolve(store.getItem(key));
+          } catch {
+            // Restricted web contexts can throw on sessionStorage access.
+          }
+          return Promise.resolve(webMemoryFallback.get(key) ?? null);
+        },
         set: (key: string, value: string) => {
-          globalThis.sessionStorage.setItem(key, value);
+          try {
+            const store = getWebStorage();
+            if (store) {
+              store.setItem(key, value);
+              return Promise.resolve();
+            }
+          } catch {
+            // Fall back to in-memory storage when sessionStorage rejects writes.
+          }
+          webMemoryFallback.set(key, value);
           return Promise.resolve();
         },
         remove: (key: string) => {
-          globalThis.sessionStorage.removeItem(key);
+          try {
+            const store = getWebStorage();
+            if (store) store.removeItem(key);
+          } catch {
+            // Ignore restricted storage errors during cleanup.
+          }
+          webMemoryFallback.delete(key);
           return Promise.resolve();
         },
       }

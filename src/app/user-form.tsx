@@ -3,8 +3,9 @@ import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet } from 'react-native';
 
 import { ErrorState, LoadingState } from '@/components/states';
-import { useCurrentUser } from '@/features/auth';
+import { useSession } from '@/features/auth';
 import { UserForm, userQueryOptions, type User } from '@/features/users';
+import { ApiError } from '@/lib/api';
 import { space, useTheme } from '@/theme';
 
 /** Modal for creating (`/user-form`) or editing (`/user-form?id=…`) a user. */
@@ -12,19 +13,44 @@ export default function UserFormModal() {
   const { id } = useLocalSearchParams<{ id?: string }>();
   const router = useRouter();
   const { colors } = useTheme();
-  const currentUser = useCurrentUser();
-  const existing = useQuery({ ...userQueryOptions(id ?? ''), enabled: Boolean(id) });
+  const session = useSession();
+  const existing = useQuery({
+    ...userQueryOptions(id ?? ''),
+    enabled: session.status === 'signed-in' && Boolean(id),
+  });
 
-  if (currentUser.role !== 'admin') {
-    return <ErrorState error={new Error('Only admins can manage users.')} />;
+  if (session.status !== 'signed-in') return null;
+
+  const screenHeader = <Stack.Screen options={{ title: id ? 'Edit user' : 'Add user' }} />;
+
+  if (session.user.role !== 'admin') {
+    return (
+      <>
+        {screenHeader}
+        <ErrorState error={new ApiError('Only admins can manage users.', 403, 'FORBIDDEN')} />
+      </>
+    );
   }
-  if (id && existing.isPending) return <LoadingState />;
+  if (id && existing.isPending) {
+    return (
+      <>
+        {screenHeader}
+        <LoadingState />
+      </>
+    );
+  }
   if (id && existing.isError) {
-    return <ErrorState error={existing.error} onRetry={() => void existing.refetch()} />;
+    return (
+      <>
+        {screenHeader}
+        <ErrorState error={existing.error} onRetry={() => void existing.refetch()} />
+      </>
+    );
   }
 
   const onSaved = (_user: User) => {
-    router.back();
+    if (router.canGoBack()) router.back();
+    else router.replace('/users');
   };
 
   return (
@@ -32,9 +58,9 @@ export default function UserFormModal() {
       style={{ flex: 1, backgroundColor: colors.background }}
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
     >
-      <Stack.Screen options={{ title: id ? 'Edit user' : 'Add user' }} />
+      {screenHeader}
       <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-        <UserForm user={existing.data} onSaved={onSaved} />
+        <UserForm key={id ?? 'new'} user={existing.data} onSaved={onSaved} />
       </ScrollView>
     </KeyboardAvoidingView>
   );

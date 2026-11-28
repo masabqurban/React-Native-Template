@@ -1,7 +1,9 @@
 import { DashboardScreen } from '@/features/dashboard';
-import { useCurrentUser } from '@/features/auth';
+import { useSession } from '@/features/auth';
 
 export default function DashboardRoute() {
-  const user = useCurrentUser();
-  return <DashboardScreen firstName={user.name.split(' ')[0] ?? user.name} />;
+  const session = useSession();
+  if (session.status !== 'signed-in') return null;
+  const firstName = session.user.name.split(' ')[0] ?? session.user.name;
+  return <DashboardScreen firstName={firstName} />;
 }

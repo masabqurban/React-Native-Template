@@ -68,6 +68,29 @@ function toApiError(response: Response, body: unknown): ApiError {
   );
 }
 
+function createAbortError(signal?: AbortSignal): unknown {
+  if (signal?.reason !== undefined) return signal.reason;
+  return Object.assign(new Error('Aborted'), { name: 'AbortError' });
+}
+
+function raceAbort<T>(promise: Promise<T>, signal: AbortSignal): Promise<T> {
+  if (signal.aborted) return Promise.reject(createAbortError(signal));
+  return new Promise<T>((resolve, reject) => {
+    const onAbort = () => reject(createAbortError(signal));
+    signal.addEventListener('abort', onAbort, { once: true });
+    promise.then(
+      (value) => {
+        signal.removeEventListener('abort', onAbort);
+        resolve(value);
+      },
+      (error: unknown) => {
+        signal.removeEventListener('abort', onAbort);
+        reject(error);
+      },
+    );
+  });
+}
+
 /** Typed fetch wrapper: timeouts, cancellation, error normalisation and response validation. */
 export function createHttpClient(config: HttpClientConfig) {
   async function request<TSchema extends z.ZodType>(
@@ -76,6 +99,8 @@ export function createHttpClient(config: HttpClientConfig) {
     options: RequestOptions<TSchema>,
     retried = false,
   ): Promise<z.infer<TSchema>> {
+    if (options.signal?.aborted) throw createAbortError(options.signal);
+
     const timeoutMs = options.timeoutMs ?? DEFAULT_TIMEOUT_MS;
     // AbortSignal.timeout/any aren't guaranteed on every RN runtime, so wire it by hand.
     const controller = new AbortController();
@@ -96,6 +121,7 @@ export function createHttpClient(config: HttpClientConfig) {
     if (options.body !== undefined) headers['Content-Type'] = 'application/json';
 
     let response: Response;
+    let data: unknown;
     try {
       response = await (config.fetch ?? fetch)(buildUrl(config.baseUrl, path, options.query), {
         method,
@@ -103,6 +129,7 @@ export function createHttpClient(config: HttpClientConfig) {
         body: options.body === undefined ? undefined : JSON.stringify(options.body),
         signal: controller.signal,
       });
+      data = await raceAbort(readBody(response), controller.signal);
     } catch (error) {
       if (timedOut) throw new ApiError(`Request timed out after ${timeoutMs}ms`, 0, 'TIMEOUT');
       // Caller-initiated aborts (TanStack Query cancelling a stale request) propagate untouched.
@@ -113,10 +140,9 @@ export function createHttpClient(config: HttpClientConfig) {
       options.signal?.removeEventListener('abort', onAbort);
     }
 
-    const data = await readBody(response);
-
     if (!response.ok) {
       if (response.status === 401 && config.onUnauthorized && !retried) {
+        if (options.signal?.aborted) throw createAbortError(options.signal);
         if (await config.onUnauthorized()) return request(method, path, options, true);
       }
       throw toApiError(response, data);

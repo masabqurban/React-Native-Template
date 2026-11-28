@@ -1,9 +1,15 @@
 import mockAsyncStorage from '@react-native-async-storage/async-storage/jest/async-storage-mock';
 
-import { tokenStore } from '@/lib/api';
+import { queryClient, tokenStore } from '@/lib/api';
 import { resetDb } from '@/mocks/db';
 
 /* Native modules have no implementation under Jest: replace them with fakes. */
+
+// Prevent 5-minute TanStack Query GC timers from leaving open handles in Jest workers.
+queryClient.setDefaultOptions({
+  queries: { ...queryClient.getDefaultOptions().queries, gcTime: Infinity },
+  mutations: { ...queryClient.getDefaultOptions().mutations, gcTime: Infinity },
+});
 
 jest.mock('@react-native-async-storage/async-storage', () => mockAsyncStorage);
 jest.mock('@react-native-community/netinfo', () =>
@@ -34,6 +40,8 @@ jest.mock('expo-secure-store', () => ({
 }));
 
 afterEach(async () => {
+  await queryClient.cancelQueries();
+  queryClient.clear();
   resetDb();
   // Clears the in-memory access token as well as the keychain.
   await tokenStore.clear();

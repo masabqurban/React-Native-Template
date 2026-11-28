@@ -1,11 +1,12 @@
 import { useLocalSearchParams } from 'expo-router';
 
-import { useCurrentUser } from '@/features/auth';
+import { useSession } from '@/features/auth';
 import { UserDetailScreen } from '@/features/users';
 
 export default function UserDetailRoute() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const user = useCurrentUser();
+  const session = useSession();
+  if (session.status !== 'signed-in') return null;
   // UI only: the API enforces the same rule on every write.
-  return <UserDetailScreen id={id} canManage={user.role === 'admin'} />;
+  return <UserDetailScreen id={id} canManage={session.user.role === 'admin'} />;
 }
