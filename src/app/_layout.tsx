@@ -20,6 +20,15 @@ import { ThemeProvider, useTheme } from '@/theme';
 // so they never see a flash of the sign-in screen.
 void SplashScreen.preventAutoHideAsync();
 
+function ErrorBoundaryContent({ error, retry }: ErrorBoundaryProps) {
+  const { colors } = useTheme();
+  return (
+    <View style={{ flex: 1, backgroundColor: colors.background }}>
+      <ErrorState error={error} onRetry={() => void retry()} />
+    </View>
+  );
+}
+
 /**
  * Catches render errors in any route, so one broken screen never crashes the
  * app. Expo Router renders it *instead of* this layout, outside its providers,
@@ -32,9 +41,7 @@ export function ErrorBoundary({ error, retry }: ErrorBoundaryProps) {
 
   return (
     <ThemeProvider>
-      <View style={{ flex: 1 }}>
-        <ErrorState error={error} onRetry={() => void retry()} />
-      </View>
+      <ErrorBoundaryContent error={error} retry={retry} />
     </ThemeProvider>
   );
 }

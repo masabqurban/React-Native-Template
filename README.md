@@ -61,7 +61,7 @@ npm start    # scan the QR code with Expo Go; demo@example.com / password123
 **3. Make it yours.**
 
 - `package.json`: change `"name"` from `react-native-template`.
-- `app.config.ts`: the app names and bundle IDs for each variant (`com.example.acme…`), `slug` and `scheme`. **Pick the bundle IDs before your first store build:** they can't be changed after release.
+- `app.config.ts`: the app names, bundle IDs and deep-link schemes for each variant (`com.example.acme…`, `acme…`) and `slug`. **Pick the bundle IDs before your first store build:** they can't be changed after release.
 - The icons and splash images in `assets/`, and the design tokens in `src/theme/tokens.ts`.
 - Run `npx eas-cli@latest init` to link the project to your own Expo account before building.
 - Replace the copyright holder in `LICENSE` (or choose another license), and rewrite this README for your project.
@@ -184,13 +184,13 @@ npm run test
 
 ## Builds, releases and updates
 
-`app.config.ts` defines three variants with their own name and bundle ID, so they can be installed side by side:
+`app.config.ts` defines three variants with their own name, bundle ID and deep-link scheme, so they can be installed side by side without colliding:
 
-| Profile       | App            | ID                         | Use                                            |
-| ------------- | -------------- | -------------------------- | ---------------------------------------------- |
-| `development` | Acme (Dev)     | `com.example.acme.dev`     | Development client with native debugging       |
-| `preview`     | Acme (Preview) | `com.example.acme.preview` | Internal testers (TestFlight / internal track) |
-| `production`  | Acme           | `com.example.acme`         | The stores                                     |
+| Profile       | App            | ID                         | Scheme         | Use                                            |
+| ------------- | -------------- | -------------------------- | -------------- | ---------------------------------------------- |
+| `development` | Acme (Dev)     | `com.example.acme.dev`     | `acme-dev`     | Development client with native debugging       |
+| `preview`     | Acme (Preview) | `com.example.acme.preview` | `acme-preview` | Internal testers (TestFlight / internal track) |
+| `production`  | Acme           | `com.example.acme`         | `acme`         | The stores                                     |
 
 ```bash
 npx eas-cli@latest build --profile preview --platform all

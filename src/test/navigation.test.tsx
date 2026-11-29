@@ -1,6 +1,10 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { render, screen as rntlScreen } from '@testing-library/react-native';
 import { act, fireEvent, renderRouter, screen, waitFor } from 'expo-router/testing-library';
 
+import { ErrorBoundary } from '@/app/_layout';
 import { sessionStore } from '@/features/auth';
+import { darkColors } from '@/theme';
 
 /**
  * Integration test over the real route files in src/app. It lives outside
@@ -10,6 +14,7 @@ import { sessionStore } from '@/features/auth';
  */
 describe('app navigation', () => {
   afterEach(async () => {
+    await AsyncStorage.clear();
     await act(async () => {
       await sessionStore.signOut();
     });
@@ -44,5 +49,25 @@ describe('app navigation', () => {
     });
     // Newest first: the most recently created seed user heads the list.
     expect(await screen.findByRole('button', { name: /^Ava Turner/ })).toBeOnTheScreen();
+  });
+
+  it('renders ErrorBoundary with the active theme background color', async () => {
+    await AsyncStorage.setItem('settings.theme', 'dark');
+    const retry = jest.fn(() => Promise.resolve());
+
+    await render(<ErrorBoundary error={new Error('Boom')} retry={retry} />);
+
+    expect(await rntlScreen.findByText('Something went wrong')).toBeOnTheScreen();
+    await waitFor(() => {
+      const tree = rntlScreen.toJSON();
+      expect(tree).not.toBeNull();
+      expect(Array.isArray(tree) ? tree[0]?.props.style : tree?.props.style).toEqual({
+        flex: 1,
+        backgroundColor: darkColors.background,
+      });
+    });
+
+    await fireEvent.press(rntlScreen.getByRole('button', { name: 'Try again' }));
+    expect(retry).toHaveBeenCalledTimes(1);
   });
 });

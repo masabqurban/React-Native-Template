@@ -12,14 +12,21 @@ export const sessionUserSchema = z.object({
 
 export const loginResultSchema = tokensSchema.extend({ user: sessionUserSchema });
 
+const emailInputSchema = z
+  .string()
+  .trim()
+  .toLowerCase()
+  .max(254, 'Email must be at most 254 characters.')
+  .pipe(z.email('Enter a valid email address.'));
+
 export const signInSchema = z.object({
-  email: z.email('Enter a valid email address.').trim().toLowerCase(),
+  email: emailInputSchema,
   password: z.string().min(1, 'Enter your password.'),
 });
 
 export const profileSchema = z.object({
   name: z.string().trim().min(2, 'Name must be at least 2 characters.').max(100),
-  email: z.email('Enter a valid email address.').trim().toLowerCase(),
+  email: emailInputSchema,
 });
 
 export type SessionUser = z.infer<typeof sessionUserSchema>;

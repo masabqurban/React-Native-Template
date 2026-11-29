@@ -1,6 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import * as SystemUI from 'expo-system-ui';
 import { createContext, use, useEffect, useState, type ReactNode } from 'react';
-import { useColorScheme } from 'react-native';
+import { Platform, useColorScheme } from 'react-native';
 
 import { darkColors, lightColors, type ThemeColors } from './tokens';
 
@@ -39,8 +40,16 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   };
 
   const scheme = preference === 'system' ? (system === 'dark' ? 'dark' : 'light') : preference;
+  const colors = scheme === 'dark' ? darkColors : lightColors;
+
+  useEffect(() => {
+    if (Platform.OS !== 'web') {
+      void SystemUI.setBackgroundColorAsync(colors.background);
+    }
+  }, [colors.background]);
+
   const value: ThemeValue = {
-    colors: scheme === 'dark' ? darkColors : lightColors,
+    colors,
     scheme,
     preference,
     setPreference,

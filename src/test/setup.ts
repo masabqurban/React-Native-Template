@@ -24,6 +24,11 @@ jest.mock('@expo/vector-icons/Ionicons', () => {
   return { __esModule: true, default: Icon };
 });
 
+jest.mock('expo-system-ui', () => ({
+  setBackgroundColorAsync: jest.fn(() => Promise.resolve()),
+  getBackgroundColorAsync: jest.fn(() => Promise.resolve(null)),
+}));
+
 // An in-memory keychain, so token persistence can be asserted.
 const mockSecureStore = new Map<string, string>();
 jest.mock('expo-secure-store', () => ({

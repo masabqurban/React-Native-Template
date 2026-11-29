@@ -1,9 +1,10 @@
 import type { ConfigContext, ExpoConfig } from 'expo/config';
 
 /**
- * One codebase, three installable variants. Each has its own name and bundle
- * identifier, so development, preview and production builds can live side by
- * side on one device. EAS sets APP_VARIANT per build profile (see eas.json).
+ * One codebase, three installable variants. Each has its own name, bundle
+ * identifier and deep-link scheme, so development, preview and production builds
+ * can live side by side on one device. EAS sets APP_VARIANT per build profile
+ * (see eas.json).
  */
 type Variant = 'development' | 'preview' | 'production';
 
@@ -24,17 +25,17 @@ if (
 
 // PLACEHOLDER identity: replace "Acme" and "com.example.acme" with your own.
 const variants = {
-  development: { name: 'Acme (Dev)', id: 'com.example.acme.dev' },
-  preview: { name: 'Acme (Preview)', id: 'com.example.acme.preview' },
-  production: { name: 'Acme', id: 'com.example.acme' },
-} as const satisfies Record<Variant, { name: string; id: string }>;
+  development: { name: 'Acme (Dev)', id: 'com.example.acme.dev', scheme: 'acme-dev' },
+  preview: { name: 'Acme (Preview)', id: 'com.example.acme.preview', scheme: 'acme-preview' },
+  production: { name: 'Acme', id: 'com.example.acme', scheme: 'acme' },
+} as const satisfies Record<Variant, { name: string; id: string; scheme: string }>;
 
 export default ({ config }: ConfigContext): ExpoConfig => ({
   ...config,
   name: variants[variant].name,
   slug: 'react-native-template',
   version: '1.0.0',
-  scheme: 'acme',
+  scheme: variants[variant].scheme,
   orientation: 'portrait',
   icon: './assets/icon.png',
   // Follow the system theme; the app also lets users override it.
