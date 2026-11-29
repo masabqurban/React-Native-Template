@@ -1,23 +1,31 @@
-import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { KeyboardAvoidingView, Platform, ScrollView, View } from 'react-native';
+import { SafeAreaView as RNSafeAreaView } from 'react-native-safe-area-context';
+import { withUniwind } from 'uniwind';
 
 import { Text } from '@/components/ui/text';
 import { SignInForm } from '@/features/auth';
-import { radius, space, useTheme } from '@/theme';
+
+const SafeAreaView = withUniwind(RNSafeAreaView);
 
 export default function SignInScreen() {
-  const { colors } = useTheme();
-
   return (
-    <SafeAreaView style={[styles.flex, { backgroundColor: colors.background }]}>
+    <SafeAreaView className="flex-1 bg-background">
       <KeyboardAvoidingView
-        style={styles.flex}
+        className="flex-1"
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       >
-        <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-          <View style={styles.brand}>
-            <View style={[styles.logo, { backgroundColor: colors.primary }]}>
-              <Text weight="700" style={styles.logoText} maxFontSizeMultiplier={1}>
+        <ScrollView
+          contentContainerClassName="grow justify-center p-6 gap-8"
+          keyboardShouldPersistTaps="handled"
+        >
+          <View className="items-center gap-2">
+            <View className="w-14 h-14 rounded-2xl bg-primary items-center justify-center mb-2">
+              <Text
+                weight="700"
+                color="primaryText"
+                className="text-[28px]"
+                maxFontSizeMultiplier={1}
+              >
                 A
               </Text>
             </View>
@@ -32,18 +40,3 @@ export default function SignInScreen() {
     </SafeAreaView>
   );
 }
-
-const styles = StyleSheet.create({
-  flex: { flex: 1 },
-  content: { flexGrow: 1, justifyContent: 'center', padding: space.xl, gap: space.xxl },
-  brand: { alignItems: 'center', gap: space.sm },
-  logo: {
-    width: 56,
-    height: 56,
-    borderRadius: radius.lg,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: space.sm,
-  },
-  logoText: { color: '#FFFFFF', fontSize: 28 },
-});

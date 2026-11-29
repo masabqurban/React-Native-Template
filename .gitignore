@@ -43,6 +43,9 @@ yarn-error.*
 # testing
 coverage/
 
+# uniwind generated types
+src/uniwind-types.d.ts
+
 # env files (only the example is committed)
 .env
 .env.*

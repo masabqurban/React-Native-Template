@@ -1,14 +1,13 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useRef, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
-import { StyleSheet, View, type TextInputInstance } from 'react-native';
+import { View, type TextInputInstance } from 'react-native';
 
 import { Button } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
 import { TextField } from '@/components/ui/text-field';
 import { mocksEnabled } from '@/config/env';
 import { errorMessage, isApiError } from '@/lib/api';
-import { radius, space, useTheme } from '@/theme';
 
 import { signIn } from '../api';
 import { signInSchema, type SignInInput, type SignInValues } from '../schemas';
@@ -24,7 +23,6 @@ function signInErrorMessage(error: unknown): string {
 }
 
 export function SignInForm() {
-  const { colors } = useTheme();
   const passwordRef = useRef<TextInputInstance>(null);
   const [formError, setFormError] = useState<string | null>(null);
   const { control, handleSubmit, resetField, formState } = useForm<
@@ -48,14 +46,14 @@ export function SignInForm() {
   });
 
   return (
-    <View style={styles.form}>
+    <View className="gap-4">
       {formError ? (
         <View
           // One accessible element, so the whole message is announced as an alert.
           accessible
           accessibilityRole="alert"
           accessibilityLiveRegion="assertive"
-          style={[styles.alert, { backgroundColor: colors.dangerSoft }]}
+          className="p-3 rounded-xl bg-danger-soft"
         >
           <Text variant="small" color="danger">
             {formError}
@@ -111,16 +109,10 @@ export function SignInForm() {
       />
 
       {mocksEnabled ? (
-        <Text variant="caption" color="muted" style={styles.hint}>
+        <Text variant="caption" color="muted" className="text-center">
           Demo account: demo@example.com / password123
         </Text>
       ) : null}
     </View>
   );
 }
-
-const styles = StyleSheet.create({
-  form: { gap: space.lg },
-  alert: { padding: space.md, borderRadius: radius.md },
-  hint: { textAlign: 'center' },
-});

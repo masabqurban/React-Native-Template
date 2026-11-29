@@ -35,7 +35,7 @@ A production-grade **React Native + TypeScript** starter built on **Expo SDK 58*
 | **Data**          | TanStack Query with infinite scrolling, pull to refresh, refetch on app foreground, pause while offline, and a fetch client that validates every response with Zod |
 | **Forms**         | react-hook-form + Zod; keyboard-aware screens; server errors mapped onto the right field                                                                           |
 | **Auth**          | Access token in memory, refresh token in the iOS Keychain / Android Keystore, single-flight refresh, session restored behind the splash screen                     |
-| **UI**            | Typed design tokens, light / dark / system theme, FlashList for long lists, no UI kit lock-in                                                                      |
+| **UI**            | Tailwind CSS v4 (`Uniwind`), semantic CSS + typed tokens, light / dark / system theme, FlashList for long lists, no UI kit lock-in                                 |
 | **Accessibility** | Roles, labels and states on every control, 44pt touch targets, Dynamic Type support, screen-reader-friendly chart and alerts                                       |
 | **Quality**       | Strict TypeScript, ESLint (`eslint-config-expo`) with import boundaries, Prettier, Jest + React Native Testing Library, Maestro flows, `expo-doctor` in CI         |
 | **Delivery**      | EAS build profiles (development, preview, production), OTA update channels, CI bundling + GitHub Actions Android `.apk` & iOS builds                               |
@@ -62,7 +62,7 @@ npm start    # scan the QR code with Expo Go; demo@example.com / password123
 
 - `package.json`: change `"name"` from `react-native-template`.
 - `app.config.ts`: the app names, bundle IDs and deep-link schemes for each variant (`com.example.acme…`, `acme…`) and `slug`. **Pick the bundle IDs before your first store build:** they can't be changed after release.
-- The icons and splash images in `assets/`, and the design tokens in `src/theme/tokens.ts`.
+- The icons and splash images in `assets/`, and the design tokens in `src/global.css` and `src/theme/tokens.ts`.
 - Run `npx eas-cli@latest init` to link the project to your own Expo account before building.
 - Replace the copyright holder in `LICENSE` (or choose another license), and rewrite this README for your project.
 
@@ -121,11 +121,13 @@ src/
 │   ├── settings/
 │   └── users/                infinite queries · mutations · screens · form
 ├── components/               Shared UI: ui/ primitives, loading / empty / error states
-├── theme/                    Design tokens and light / dark / system theme
+├── global.css                Tailwind CSS v4 + Uniwind semantic light / dark theme tokens
+├── theme/                    Design tokens and light / dark / system theme (synced with Uniwind)
 ├── lib/                      api/ (client, tokens, query client), dialogs, formatting
 ├── config/env.ts             Validated EXPO_PUBLIC_* environment
 ├── mocks/                    In-app mock API (same contract as the Node.js Template)
 └── test/                     Jest setup, helpers, navigation integration test
+metro.config.js               Metro bundler config with Uniwind Tailwind v4 compilation
 app.config.ts                 Dynamic config: dev / preview / production variants
 eas.json                      Build profiles and update channels
 .maestro/                     End-to-end flows for real devices
@@ -173,7 +175,7 @@ eas.json                      Build profiles and update channels
 npm run test
 ```
 
-**28 tests** (Jest + React Native Testing Library) cover:
+**63 tests** across **16 suites** (Jest + React Native Testing Library) cover:
 
 - the HTTP client: validation, errors, timeouts, refresh and retry;
 - the mock API contract;
@@ -232,7 +234,7 @@ On an Android emulator, use `http://10.0.2.2:4000/api/v1`. On a physical phone, 
 ## Customising the template
 
 1. **Identity:** rename the app, `scheme` and bundle IDs in `app.config.ts`, and replace the images in `assets/`.
-2. **Brand:** edit the tokens in `src/theme/tokens.ts`.
+2. **Brand:** edit the semantic CSS variables in `src/global.css` and matching JS theme tokens in `src/theme/tokens.ts`.
 3. **Connect your API:** set `EXPO_PUBLIC_API_URL` and adjust the Zod schemas in each feature.
 4. **Add a screen:** create `src/features/<name>/` with an `index.ts`, then add a route file under `src/app/`. Typed routes regenerate when the dev server runs.
 5. **Native modules:** install with `npx expo install <package>` (it picks SDK-compatible versions). Libraries that aren't in Expo Go need a development build: `npx eas-cli@latest build --profile development`.

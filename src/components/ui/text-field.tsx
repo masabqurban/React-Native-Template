@@ -1,13 +1,7 @@
 import { useId, type Ref } from 'react';
-import {
-  StyleSheet,
-  TextInput,
-  View,
-  type TextInputInstance,
-  type TextInputProps,
-} from 'react-native';
+import { TextInput, View, type TextInputInstance, type TextInputProps } from 'react-native';
 
-import { font, MIN_TOUCH_TARGET, radius, space, useTheme } from '@/theme';
+import { useTheme } from '@/theme';
 
 import { Text } from './text';
 
@@ -19,13 +13,13 @@ type TextFieldProps = TextInputProps & {
 };
 
 /** Labelled input with hint and error text, announced together by screen readers. */
-export function TextField({ label, error, hint, style, ref, ...props }: TextFieldProps) {
+export function TextField({ label, error, hint, className, ref, ...props }: TextFieldProps) {
   const { colors } = useTheme();
   const labelId = useId();
   const description = [hint, error].filter(Boolean).join('. ');
 
   return (
-    <View style={styles.field}>
+    <View className="gap-1.5">
       <Text nativeID={labelId} variant="small" weight="500">
         {label}
       </Text>
@@ -37,15 +31,13 @@ export function TextField({ label, error, hint, style, ref, ...props }: TextFiel
         aria-invalid={Boolean(error)}
         placeholderTextColor={colors.muted}
         maxFontSizeMultiplier={1.6}
-        style={[
-          styles.input,
-          {
-            color: colors.text,
-            backgroundColor: colors.card,
-            borderColor: error ? colors.danger : colors.input,
-          },
-          style,
-        ]}
+        className={[
+          'min-h-12 border rounded-xl px-3 text-base text-text bg-card',
+          error ? 'border-danger' : 'border-input',
+          className,
+        ]
+          .filter(Boolean)
+          .join(' ')}
         {...props}
       />
       {hint && !error ? (
@@ -61,14 +53,3 @@ export function TextField({ label, error, hint, style, ref, ...props }: TextFiel
     </View>
   );
 }
-
-const styles = StyleSheet.create({
-  field: { gap: space.xs + 2 },
-  input: {
-    minHeight: MIN_TOUCH_TARGET + 4,
-    borderWidth: 1,
-    borderRadius: radius.md,
-    paddingHorizontal: space.md,
-    fontSize: font.body,
-  },
-});

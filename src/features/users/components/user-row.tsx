@@ -1,10 +1,10 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { memo } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
 import { Avatar } from '@/components/ui/avatar';
 import { Text } from '@/components/ui/text';
-import { space, useTheme } from '@/theme';
+import { useTheme } from '@/theme';
 
 import type { User } from '../schemas';
 import { UserStatusBadge } from './user-badges';
@@ -20,13 +20,10 @@ export const UserRow = memo(function UserRow({ user, onPress }: UserRowProps) {
       accessibilityLabel={`${user.name}, ${user.email}, ${user.role}, ${user.status}`}
       accessibilityHint="Opens the user's details"
       onPress={() => onPress(user)}
-      style={({ pressed }) => [
-        styles.row,
-        { backgroundColor: pressed ? colors.background : colors.card },
-      ]}
+      className="flex-row items-center gap-3 px-4 py-3 min-h-16 bg-card active:bg-background"
     >
       <Avatar name={user.name} />
-      <View style={styles.text}>
+      <View className="flex-1 gap-0.5">
         <Text weight="600" numberOfLines={1}>
           {user.name}
         </Text>
@@ -38,16 +35,4 @@ export const UserRow = memo(function UserRow({ user, onPress }: UserRowProps) {
       <Ionicons name="chevron-forward" size={18} color={colors.muted} />
     </Pressable>
   );
-});
-
-const styles = StyleSheet.create({
-  row: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: space.md,
-    paddingHorizontal: space.lg,
-    paddingVertical: space.md,
-    minHeight: 64,
-  },
-  text: { flex: 1, gap: 2 },
 });

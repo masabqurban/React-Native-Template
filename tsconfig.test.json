@@ -8,6 +8,7 @@
     "src/**/*.test.tsx",
     "src/test/**/*.ts",
     "src/test/**/*.tsx",
+    "src/uniwind-env.d.ts",
     ".expo/types/**/*.ts",
     "expo-env.d.ts"
   ],

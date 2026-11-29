@@ -46,6 +46,8 @@
     "react-native-safe-area-context": "~5.11.1",
     "react-native-screens": "~4.30.1",
     "react-native-web": "^0.21.4",
+    "tailwindcss": "^4.3.5",
+    "uniwind": "^1.14.0",
     "zod": "^4.6.7"
   },
   "devDependencies": {
@@ -73,8 +75,11 @@
     "preset": "jest-expo",
     "testTimeout": 15000,
     "transformIgnorePatterns": [
-      "/node_modules/(?!(.pnpm|react-native|@react-native|@react-native-community|expo|@expo|@expo-google-fonts|react-navigation|@react-navigation|@sentry/react-native|native-base|standard-navigation|@shopify/flash-list))"
+      "/node_modules/(?!(.pnpm|react-native|@react-native|@react-native-community|expo|@expo|@expo-google-fonts|react-navigation|@react-navigation|@sentry/react-native|native-base|standard-navigation|@shopify/flash-list|uniwind))"
     ],
+    "moduleNameMapper": {
+      "\\.css$": "<rootDir>/src/test/css-mock.ts"
+    },
     "setupFiles": [
       "@shopify/flash-list/jestSetup"
     ],

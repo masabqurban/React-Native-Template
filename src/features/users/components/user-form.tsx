@@ -1,6 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Controller, useForm } from 'react-hook-form';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 
 import { Button } from '@/components/ui/button';
 import { SegmentedControl } from '@/components/ui/segmented-control';
@@ -8,7 +8,6 @@ import { Text } from '@/components/ui/text';
 import { TextField } from '@/components/ui/text-field';
 import { errorMessage, isApiError } from '@/lib/api';
 import { capitalize } from '@/lib/format';
-import { space } from '@/theme';
 
 import { useSaveUser } from '../api';
 import {
@@ -57,7 +56,7 @@ export function UserForm({ user, onSaved }: UserFormProps) {
   });
 
   return (
-    <View style={styles.form}>
+    <View className="gap-4">
       {formState.errors.root?.message ? (
         <Text color="danger" accessibilityRole="alert">
           {formState.errors.root.message}
@@ -129,7 +128,3 @@ export function UserForm({ user, onSaved }: UserFormProps) {
     </View>
   );
 }
-
-const styles = StyleSheet.create({
-  form: { gap: space.lg },
-});

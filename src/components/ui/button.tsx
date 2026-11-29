@@ -1,6 +1,6 @@
-import { ActivityIndicator, Pressable, StyleSheet, type PressableProps } from 'react-native';
+import { ActivityIndicator, Pressable, type PressableProps } from 'react-native';
 
-import { MIN_TOUCH_TARGET, radius, space, useTheme, type ThemeColors } from '@/theme';
+import { useTheme, type ThemeColors } from '@/theme';
 
 import { Text } from './text';
 
@@ -12,29 +12,23 @@ type ButtonProps = Omit<PressableProps, 'children'> & {
   loading?: boolean;
 };
 
-function colorsFor(variant: Variant, colors: ThemeColors) {
-  switch (variant) {
-    case 'primary':
-      return { background: colors.primary, text: colors.primaryText, border: colors.primary };
-    case 'danger':
-      return { background: colors.dangerSoft, text: colors.danger, border: colors.dangerSoft };
-    case 'secondary':
-      return { background: colors.card, text: colors.text, border: colors.border };
-    case 'ghost':
-      return { background: 'transparent', text: colors.link, border: 'transparent' };
-  }
-}
+const variantStyles: Record<Variant, { containerClass: string; textColor: keyof ThemeColors }> = {
+  primary: { containerClass: 'bg-primary border-primary', textColor: 'primaryText' },
+  danger: { containerClass: 'bg-danger-soft border-danger-soft', textColor: 'danger' },
+  secondary: { containerClass: 'bg-card border-border', textColor: 'text' },
+  ghost: { containerClass: 'bg-transparent border-transparent', textColor: 'link' },
+};
 
 export function Button({
   title,
   variant = 'primary',
   loading = false,
   disabled,
-  style,
+  className,
   ...props
 }: ButtonProps) {
   const { colors } = useTheme();
-  const tone = colorsFor(variant, colors);
+  const tone = variantStyles[variant];
   const isDisabled = Boolean(disabled) || loading;
 
   return (
@@ -43,34 +37,19 @@ export function Button({
       accessibilityLabel={title}
       accessibilityState={{ disabled: isDisabled, busy: loading }}
       disabled={isDisabled}
-      style={(state) => [
-        styles.base,
-        { backgroundColor: tone.background, borderColor: tone.border },
-        state.pressed && styles.pressed,
-        isDisabled && styles.disabled,
-        typeof style === 'function' ? style(state) : style,
-      ]}
+      className={[
+        'min-h-12 px-4 rounded-xl border flex-row items-center justify-center gap-2 active:opacity-80 disabled:opacity-50',
+        tone.containerClass,
+        className,
+      ]
+        .filter(Boolean)
+        .join(' ')}
       {...props}
     >
-      {loading ? <ActivityIndicator color={tone.text} /> : null}
-      <Text weight="600" style={{ color: tone.text }}>
+      {loading ? <ActivityIndicator color={colors[tone.textColor]} /> : null}
+      <Text weight="600" color={tone.textColor}>
         {title}
       </Text>
     </Pressable>
   );
 }
-
-const styles = StyleSheet.create({
-  base: {
-    minHeight: MIN_TOUCH_TARGET + 4,
-    paddingHorizontal: space.lg,
-    borderRadius: radius.md,
-    borderWidth: StyleSheet.hairlineWidth,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: space.sm,
-  },
-  pressed: { opacity: 0.8 },
-  disabled: { opacity: 0.5 },
-});

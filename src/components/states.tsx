@@ -1,9 +1,9 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import type { ComponentProps } from 'react';
-import { ActivityIndicator, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, View } from 'react-native';
 
 import { errorMessage } from '@/lib/api';
-import { space, useTheme } from '@/theme';
+import { useTheme } from '@/theme';
 
 import { Button } from './ui/button';
 import { Text } from './ui/text';
@@ -13,7 +13,11 @@ type IconName = ComponentProps<typeof Ionicons>['name'];
 export function LoadingState({ label = 'Loading' }: { label?: string }) {
   const { colors } = useTheme();
   return (
-    <View style={styles.center} accessibilityRole="progressbar" accessibilityLabel={label}>
+    <View
+      className="flex-1 items-center justify-center gap-3 p-6"
+      accessibilityRole="progressbar"
+      accessibilityLabel={label}
+    >
       <ActivityIndicator size="large" color={colors.primary} />
     </View>
   );
@@ -30,11 +34,11 @@ export function EmptyState({
 }) {
   const { colors } = useTheme();
   return (
-    <View style={styles.center}>
+    <View className="flex-1 items-center justify-center gap-3 p-6">
       <Ionicons name={icon} size={36} color={colors.muted} accessibilityElementsHidden />
       <Text variant="title">{title}</Text>
       {message ? (
-        <Text color="muted" style={styles.message}>
+        <Text color="muted" className="text-center max-w-[320px]">
           {message}
         </Text>
       ) : null}
@@ -46,7 +50,7 @@ export function EmptyState({
 export function ErrorState({ error, onRetry }: { error: unknown; onRetry?: () => void }) {
   const { colors } = useTheme();
   return (
-    <View style={styles.center} accessibilityRole="alert">
+    <View className="flex-1 items-center justify-center gap-3 p-6" accessibilityRole="alert">
       <Ionicons
         name="cloud-offline-outline"
         size={36}
@@ -54,21 +58,10 @@ export function ErrorState({ error, onRetry }: { error: unknown; onRetry?: () =>
         accessibilityElementsHidden
       />
       <Text variant="title">Something went wrong</Text>
-      <Text color="muted" style={styles.message}>
+      <Text color="muted" className="text-center max-w-[320px]">
         {errorMessage(error)}
       </Text>
       {onRetry ? <Button title="Try again" variant="secondary" onPress={onRetry} /> : null}
     </View>
   );
 }
-
-const styles = StyleSheet.create({
-  center: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: space.md,
-    padding: space.xl,
-  },
-  message: { textAlign: 'center', maxWidth: 320 },
-});

@@ -1,13 +1,12 @@
 import { useQuery } from '@tanstack/react-query';
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
-import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet } from 'react-native';
+import { KeyboardAvoidingView, Platform, ScrollView } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ErrorState, LoadingState } from '@/components/states';
 import { useSession } from '@/features/auth';
 import { UserForm, userQueryOptions, type User } from '@/features/users';
 import { ApiError } from '@/lib/api';
-import { space, useTheme } from '@/theme';
 
 const IOS_MODAL_HEADER_HEIGHT = 56;
 
@@ -15,7 +14,6 @@ const IOS_MODAL_HEADER_HEIGHT = 56;
 export default function UserFormModal() {
   const { id } = useLocalSearchParams<{ id?: string }>();
   const router = useRouter();
-  const { colors } = useTheme();
   const insets = useSafeAreaInsets();
   const session = useSession();
   const existing = useQuery({
@@ -59,18 +57,14 @@ export default function UserFormModal() {
 
   return (
     <KeyboardAvoidingView
-      style={{ flex: 1, backgroundColor: colors.background }}
+      className="flex-1 bg-background"
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       keyboardVerticalOffset={Platform.OS === 'ios' ? insets.top + IOS_MODAL_HEADER_HEIGHT : 0}
     >
       {screenHeader}
-      <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+      <ScrollView contentContainerClassName="p-4" keyboardShouldPersistTaps="handled">
         <UserForm key={id ?? 'new'} user={existing.data} onSaved={onSaved} />
       </ScrollView>
     </KeyboardAvoidingView>
   );
 }
-
-const styles = StyleSheet.create({
-  content: { padding: space.lg },
-});

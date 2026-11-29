@@ -1,0 +1,76 @@
+@import 'tailwindcss';
+@import 'uniwind';
+
+/*
+  Design tokens mapped to Tailwind CSS v4 utilities (`bg-background`, `bg-card`,
+  `text-text`, `text-muted`, `border-border`, `bg-primary`, etc.).
+  Exact palette match with `src/theme/tokens.ts` and the web templates so
+  imperative RN APIs (Navigation, StatusBar, Ionicons) and Tailwind classes stay
+  100% consistent across light and dark modes.
+*/
+@theme {
+  --color-background: #f8fafc;
+  --color-card: #ffffff;
+  --color-text: #0f172a;
+  --color-muted: #475569;
+  --color-border: #e2e8f0;
+  --color-input: #cbd5e1;
+
+  --color-primary: #2546eb;
+  --color-primary-text: #ffffff;
+  --color-primary-soft: #eef4ff;
+  --color-link: #2546eb;
+
+  --color-danger: #c81e1e;
+  --color-danger-soft: #fdecec;
+  --color-success: #047857;
+  --color-success-soft: #e7f6ef;
+  --color-warning: #92400e;
+  --color-warning-soft: #fdf3e2;
+}
+
+@layer theme {
+  :root {
+    @variant light {
+      --color-background: #f8fafc;
+      --color-card: #ffffff;
+      --color-text: #0f172a;
+      --color-muted: #475569;
+      --color-border: #e2e8f0;
+      --color-input: #cbd5e1;
+
+      --color-primary: #2546eb;
+      --color-primary-text: #ffffff;
+      --color-primary-soft: #eef4ff;
+      --color-link: #2546eb;
+
+      --color-danger: #c81e1e;
+      --color-danger-soft: #fdecec;
+      --color-success: #047857;
+      --color-success-soft: #e7f6ef;
+      --color-warning: #92400e;
+      --color-warning-soft: #fdf3e2;
+    }
+
+    @variant dark {
+      --color-background: #0b1120;
+      --color-card: #111827;
+      --color-text: #e2e8f0;
+      --color-muted: #94a3b8;
+      --color-border: #1f2a3d;
+      --color-input: #334155;
+
+      --color-primary: #3b65f6;
+      --color-primary-text: #ffffff;
+      --color-primary-soft: #171d54;
+      --color-link: #93b4fd;
+
+      --color-danger: #f87171;
+      --color-danger-soft: #3b1218;
+      --color-success: #34d399;
+      --color-success-soft: #0e2e25;
+      --color-warning: #fbbf24;
+      --color-warning-soft: #33260b;
+    }
+  }
+}

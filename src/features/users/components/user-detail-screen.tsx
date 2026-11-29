@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { Stack, useRouter } from 'expo-router';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { ScrollView, View } from 'react-native';
 
 import { ErrorState, LoadingState } from '@/components/states';
 import { Avatar } from '@/components/ui/avatar';
@@ -10,7 +10,6 @@ import { Text } from '@/components/ui/text';
 import { errorMessage } from '@/lib/api';
 import { confirm, notify } from '@/lib/dialogs';
 import { formatDate } from '@/lib/format';
-import { space, useTheme } from '@/theme';
 
 import { useDeleteUser, userQueryOptions } from '../api';
 import { UserRoleBadge, UserStatusBadge } from './user-badges';
@@ -24,7 +23,6 @@ export function UserDetailScreen({
   canManage: boolean;
   isSelf?: boolean;
 }) {
-  const { colors } = useTheme();
   const router = useRouter();
   const user = useQuery(userQueryOptions(id));
   const deleteUser = useDeleteUser();
@@ -56,18 +54,18 @@ export function UserDetailScreen({
 
   return (
     <ScrollView
-      style={{ backgroundColor: colors.background }}
-      contentContainerStyle={styles.content}
+      className="bg-background"
+      contentContainerClassName="p-4 gap-6"
       contentInsetAdjustmentBehavior="automatic"
     >
       <Stack.Screen options={{ title: data.name }} />
 
-      <View style={styles.header}>
+      <View className="items-center gap-2">
         <Avatar name={data.name} size={72} />
         <Text variant="title" accessibilityRole="header">
           {data.name}
         </Text>
-        <View style={styles.badges}>
+        <View className="flex-row gap-2">
           <UserRoleBadge role={data.role} />
           <UserStatusBadge status={data.status} />
         </View>
@@ -75,7 +73,7 @@ export function UserDetailScreen({
 
       <Card>
         {fields.map((field) => (
-          <View key={field.label} style={styles.field} accessible>
+          <View key={field.label} className="gap-0.5 py-1" accessible>
             <Text variant="small" color="muted">
               {field.label}
             </Text>
@@ -85,7 +83,7 @@ export function UserDetailScreen({
       </Card>
 
       {canManage ? (
-        <View style={styles.actions}>
+        <View className="gap-3">
           <Button
             title="Edit user"
             variant="secondary"
@@ -104,11 +102,3 @@ export function UserDetailScreen({
     </ScrollView>
   );
 }
-
-const styles = StyleSheet.create({
-  content: { padding: space.lg, gap: space.xl },
-  header: { alignItems: 'center', gap: space.sm },
-  badges: { flexDirection: 'row', gap: space.sm },
-  field: { gap: 2, paddingVertical: space.xs },
-  actions: { gap: space.md },
-});

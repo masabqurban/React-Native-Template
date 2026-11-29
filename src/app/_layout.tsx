@@ -1,3 +1,5 @@
+import '../global.css';
+
 import { QueryClientProvider } from '@tanstack/react-query';
 import {
   DarkTheme,
@@ -23,7 +25,7 @@ void SplashScreen.preventAutoHideAsync();
 function ErrorBoundaryContent({ error, retry }: ErrorBoundaryProps) {
   const { colors } = useTheme();
   return (
-    <View style={{ flex: 1, backgroundColor: colors.background }}>
+    <View className="flex-1 bg-background" style={{ flex: 1, backgroundColor: colors.background }}>
       <ErrorState error={error} onRetry={() => void retry()} />
     </View>
   );

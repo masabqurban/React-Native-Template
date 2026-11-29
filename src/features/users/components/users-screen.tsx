@@ -2,7 +2,7 @@ import { FlashList } from '@shopify/flash-list';
 import { useInfiniteQuery } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, RefreshControl, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, RefreshControl, View } from 'react-native';
 
 import { EmptyState, ErrorState, LoadingState } from '@/components/states';
 import { Button } from '@/components/ui/button';
@@ -10,7 +10,7 @@ import { SegmentedControl } from '@/components/ui/segmented-control';
 import { Text } from '@/components/ui/text';
 import { TextField } from '@/components/ui/text-field';
 import { errorMessage } from '@/lib/api';
-import { space, useTheme } from '@/theme';
+import { useTheme } from '@/theme';
 
 import { usersInfiniteQueryOptions } from '../api';
 import type { User, UsersFilter, UserStatus } from '../schemas';
@@ -26,8 +26,7 @@ const statusOptions = [
 ] as const satisfies readonly { value: StatusFilter; label: string }[];
 
 function UserSeparator() {
-  const { colors } = useTheme();
-  return <View style={[styles.separator, { backgroundColor: colors.border }]} />;
+  return <View className="h-px ml-[72px] bg-border" />;
 }
 
 export function UsersScreen() {
@@ -69,8 +68,8 @@ export function UsersScreen() {
   );
 
   return (
-    <View style={[styles.screen, { backgroundColor: colors.background }]}>
-      <View style={[styles.filters, { borderColor: colors.border }]}>
+    <View className="flex-1 bg-background">
+      <View className="gap-3 p-4 border-b border-border">
         <TextField
           label="Search users"
           placeholder="Name or email"
@@ -108,15 +107,15 @@ export function UsersScreen() {
           ListFooterComponent={
             users.isFetchingNextPage ? (
               <View
-                style={styles.footer}
+                className="p-4 items-center gap-2"
                 accessibilityRole="progressbar"
                 accessibilityLabel="Loading more"
               >
                 <ActivityIndicator size="small" color={colors.primary} />
               </View>
             ) : users.isFetchNextPageError && items.length > 0 ? (
-              <View style={styles.footer} accessibilityRole="alert">
-                <Text variant="small" color="muted" style={styles.footerError}>
+              <View className="p-4 items-center gap-2" accessibilityRole="alert">
+                <Text variant="small" color="muted" className="text-center">
                   {errorMessage(users.error)}
                 </Text>
                 <Button
@@ -148,19 +147,3 @@ export function UsersScreen() {
     </View>
   );
 }
-
-const styles = StyleSheet.create({
-  screen: { flex: 1 },
-  filters: {
-    gap: space.md,
-    padding: space.lg,
-    borderBottomWidth: StyleSheet.hairlineWidth,
-  },
-  separator: { height: StyleSheet.hairlineWidth, marginLeft: 72 },
-  footer: {
-    padding: space.lg,
-    alignItems: 'center',
-    gap: space.sm,
-  },
-  footerError: { textAlign: 'center' },
-});

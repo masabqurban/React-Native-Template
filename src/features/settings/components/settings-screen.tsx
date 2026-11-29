@@ -2,7 +2,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation } from '@tanstack/react-query';
 import Constants from 'expo-constants';
 import { Controller, useForm } from 'react-hook-form';
-import { ScrollView, StyleSheet } from 'react-native';
+import { ScrollView } from 'react-native';
 
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
@@ -19,7 +19,7 @@ import {
 } from '@/features/auth';
 import { errorMessage, isApiError } from '@/lib/api';
 import { confirm, notify } from '@/lib/dialogs';
-import { space, themePreferences, useTheme } from '@/theme';
+import { themePreferences, useTheme } from '@/theme';
 
 const themeOptions = themePreferences.map((value) => ({
   value,
@@ -48,7 +48,7 @@ function ProfileCard({ user }: { user: SessionUser }) {
   });
 
   return (
-    <Card style={styles.card}>
+    <Card className="gap-4">
       <Text variant="title" accessibilityRole="header">
         Profile
       </Text>
@@ -93,7 +93,7 @@ function ProfileCard({ user }: { user: SessionUser }) {
 }
 
 export function SettingsScreen({ user }: { user: SessionUser }) {
-  const { colors, preference, setPreference } = useTheme();
+  const { preference, setPreference } = useTheme();
 
   const confirmSignOut = async () => {
     if (await confirm({ title: 'Sign out?', confirmText: 'Sign out', destructive: true })) {
@@ -103,14 +103,14 @@ export function SettingsScreen({ user }: { user: SessionUser }) {
 
   return (
     <ScrollView
-      style={{ backgroundColor: colors.background }}
-      contentContainerStyle={styles.content}
+      className="bg-background"
+      contentContainerClassName="p-4 gap-4"
       contentInsetAdjustmentBehavior="automatic"
       keyboardShouldPersistTaps="handled"
     >
       <ProfileCard user={user} />
 
-      <Card style={styles.card}>
+      <Card className="gap-4">
         <Text variant="title" accessibilityRole="header">
           Appearance
         </Text>
@@ -124,16 +124,10 @@ export function SettingsScreen({ user }: { user: SessionUser }) {
 
       <Button title="Sign out" variant="danger" onPress={() => void confirmSignOut()} />
 
-      <Text variant="caption" color="muted" style={styles.version}>
+      <Text variant="caption" color="muted" className="text-center">
         Version {Constants.expoConfig?.version ?? 'unknown'}
         {mocksEnabled ? ' · Demo mode (mock API)' : ''}
       </Text>
     </ScrollView>
   );
 }
-
-const styles = StyleSheet.create({
-  content: { padding: space.lg, gap: space.lg },
-  card: { gap: space.lg },
-  version: { textAlign: 'center' },
-});

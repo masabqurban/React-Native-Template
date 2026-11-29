@@ -1,11 +1,11 @@
 import { useQuery } from '@tanstack/react-query';
-import { RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
+import { RefreshControl, ScrollView, View } from 'react-native';
 
 import { ErrorState, LoadingState } from '@/components/states';
 import { Card } from '@/components/ui/card';
 import { Text } from '@/components/ui/text';
 import { formatNumber, formatPercentChange } from '@/lib/format';
-import { radius, space, useTheme } from '@/theme';
+import { useTheme } from '@/theme';
 
 import { dashboardSummaryQueryOptions, type DashboardSummary } from '../api';
 
@@ -15,23 +15,24 @@ import { dashboardSummaryQueryOptions, type DashboardSummary } from '../api';
  * numbers aloud, since bars mean nothing to a screen reader.
  */
 function SignupsChart({ data }: { data: DashboardSummary['signups'] }) {
-  const { colors } = useTheme();
   const max = Math.max(...data.map((point) => point.count), 1);
   const summary = data.map((point) => `${point.month}: ${point.count}`).join(', ');
 
   return (
-    <View accessible accessibilityLabel={`New signups per month. ${summary}`} style={styles.chart}>
+    <View
+      accessible
+      accessibilityLabel={`New signups per month. ${summary}`}
+      className="flex-row gap-2 h-[180px] mt-3"
+    >
       {data.map((point) => (
-        <View key={point.month} style={styles.column}>
+        <View key={point.month} className="flex-1 items-center gap-1">
           <Text variant="caption" color="muted">
             {formatNumber(point.count)}
           </Text>
-          <View style={styles.track}>
+          <View className="flex-1 w-full justify-end">
             <View
-              style={[
-                styles.bar,
-                { height: `${(point.count / max) * 100}%`, backgroundColor: colors.primary },
-              ]}
+              className="w-full rounded-t-lg bg-primary"
+              style={{ height: `${(point.count / max) * 100}%` }}
             />
           </View>
           <Text variant="caption" color="muted">
@@ -54,8 +55,8 @@ export function DashboardScreen({ firstName }: { firstName: string }) {
 
   return (
     <ScrollView
-      style={{ backgroundColor: colors.background }}
-      contentContainerStyle={styles.content}
+      className="bg-background"
+      contentContainerClassName="p-4 gap-4"
       contentInsetAdjustmentBehavior="automatic"
       refreshControl={
         <RefreshControl
@@ -67,13 +68,13 @@ export function DashboardScreen({ firstName }: { firstName: string }) {
     >
       <Text color="muted">Welcome back, {firstName}. Here&apos;s what&apos;s happening.</Text>
 
-      <View style={styles.grid}>
+      <View className="flex-row flex-wrap gap-3">
         {summary.data.stats.map((stat) => {
           const good = stat.key === 'pending' ? stat.change <= 0 : stat.change >= 0;
           return (
             <Card
               key={stat.key}
-              style={styles.stat}
+              className="grow basis-[45%] gap-1"
               accessible
               accessibilityLabel={`${stat.label}: ${formatNumber(stat.value)}, ${formatPercentChange(stat.change)} versus last month`}
             >
@@ -101,13 +102,3 @@ export function DashboardScreen({ firstName }: { firstName: string }) {
     </ScrollView>
   );
 }
-
-const styles = StyleSheet.create({
-  content: { padding: space.lg, gap: space.lg },
-  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: space.md },
-  stat: { flexGrow: 1, flexBasis: '45%', gap: space.xs },
-  chart: { flexDirection: 'row', gap: space.sm, height: 180, marginTop: space.md },
-  column: { flex: 1, alignItems: 'center', gap: space.xs },
-  track: { flex: 1, width: '100%', justifyContent: 'flex-end' },
-  bar: { width: '100%', borderTopLeftRadius: radius.sm, borderTopRightRadius: radius.sm },
-});

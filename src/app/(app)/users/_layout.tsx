@@ -3,7 +3,7 @@ import { Stack, useRouter } from 'expo-router';
 import { Pressable } from 'react-native';
 
 import { useSession } from '@/features/auth';
-import { MIN_TOUCH_TARGET, useTheme } from '@/theme';
+import { useTheme } from '@/theme';
 
 export default function UsersStackLayout() {
   const { colors } = useTheme();
@@ -24,12 +24,7 @@ export default function UsersStackLayout() {
                     accessibilityRole="button"
                     accessibilityLabel="Add user"
                     hitSlop={8}
-                    style={{
-                      minWidth: MIN_TOUCH_TARGET,
-                      minHeight: MIN_TOUCH_TARGET,
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                    }}
+                    className="min-w-11 min-h-11 items-center justify-center"
                     onPress={() => router.push('/user-form')}
                   >
                     <Ionicons name="add" size={28} color={colors.primary} />

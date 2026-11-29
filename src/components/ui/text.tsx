@@ -1,19 +1,45 @@
 import { Text as RNText, type TextProps as RNTextProps } from 'react-native';
 
-import { font, useTheme, type ThemeColors } from '@/theme';
+import type { ThemeColors } from '@/theme';
 
-const variants = {
-  heading: { fontSize: font.heading, fontWeight: '700', letterSpacing: -0.5 },
-  title: { fontSize: font.title, fontWeight: '600' },
-  body: { fontSize: font.body },
-  small: { fontSize: font.small },
-  caption: { fontSize: font.caption },
+const variantClasses = {
+  heading: 'text-[28px] font-bold tracking-[-0.5px]',
+  title: 'text-xl font-semibold',
+  body: 'text-base',
+  small: 'text-sm',
+  caption: 'text-xs',
+} as const;
+
+const colorClasses: Record<keyof ThemeColors, string> = {
+  background: 'text-background',
+  card: 'text-card',
+  text: 'text-text',
+  muted: 'text-muted',
+  border: 'text-border',
+  input: 'text-input',
+  primary: 'text-primary',
+  primaryText: 'text-primary-text',
+  primarySoft: 'text-primary-soft',
+  link: 'text-link',
+  danger: 'text-danger',
+  dangerSoft: 'text-danger-soft',
+  success: 'text-success',
+  successSoft: 'text-success-soft',
+  warning: 'text-warning',
+  warningSoft: 'text-warning-soft',
+};
+
+const weightClasses = {
+  '400': 'font-normal',
+  '500': 'font-medium',
+  '600': 'font-semibold',
+  '700': 'font-bold',
 } as const;
 
 type TextProps = RNTextProps & {
-  variant?: keyof typeof variants;
+  variant?: keyof typeof variantClasses;
   color?: keyof ThemeColors;
-  weight?: '400' | '500' | '600' | '700';
+  weight?: keyof typeof weightClasses;
 };
 
 /**
@@ -21,12 +47,18 @@ type TextProps = RNTextProps & {
  * settings are respected; `maxFontSizeMultiplier` keeps layouts from breaking
  * at the very largest sizes.
  */
-export function Text({ variant = 'body', color = 'text', weight, style, ...props }: TextProps) {
-  const { colors } = useTheme();
+export function Text({ variant = 'body', color = 'text', weight, className, ...props }: TextProps) {
   return (
     <RNText
       maxFontSizeMultiplier={1.6}
-      style={[variants[variant], { color: colors[color] }, weight && { fontWeight: weight }, style]}
+      className={[
+        variantClasses[variant],
+        colorClasses[color],
+        weight && weightClasses[weight],
+        className,
+      ]
+        .filter(Boolean)
+        .join(' ')}
       {...props}
     />
   );
