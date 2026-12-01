@@ -47,7 +47,7 @@ jobs:
             echo "EXPO_TOKEN repository secret is not set. Add an Expo access token to run cloud EAS builds." >&2
             exit 1
           fi
-      - uses: expo/expo-github-action@v8
+      - uses: expo/expo-github-action@v9
         with:
           eas-version: latest
           token: ${{ secrets.EXPO_TOKEN }}
